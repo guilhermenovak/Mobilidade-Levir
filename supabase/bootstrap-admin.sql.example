@@ -1,0 +1,12 @@
+-- Execute no SQL Editor como proprietário, após cadastrar e confirmar sua conta.
+-- Substitua os DOIS valores pelos dados da mesma conta em Authentication > Users.
+-- Não há endpoint público que crie administradores.
+update public.users p
+set role='admin', approved=true, online=false
+where p.id='UUID_DA_CONTA_CONFIRMADA'::uuid
+  and exists (
+    select 1 from auth.users a where a.id=p.id
+      and a.email='EMAIL_DA_CONTA_CONFIRMADA'
+      and a.email_confirmed_at is not null
+  )
+returning id,name,email,role;

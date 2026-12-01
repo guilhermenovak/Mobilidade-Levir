@@ -1,0 +1,65 @@
+Para caber em 30 dias, o escopo deve ser estritamente sequencial. Se a equipe travar em uma feature, ela deve ser simplificada imediatamente.
+- Ambiente: Configuração do Firebase/Supabase (banco de dados, regras de segurança e sistema de login).
+- Apps (React Native): Implementação das telas de login, perfil e mapa principal usando um template pré-adquirido.
+- Web (React.js): Estruturação do esqueleto do painel administrativo (rotas, login de admin, layout base).
+- Corte de Escopo: Nada de login social complexo no início. Apenas Autenticação via Telefone (OTP) ou E-mail/Senha.
+- Geolocalização: Motorista transmite sua localização para o banco de dados em tempo real. Passageiro lê essa localização no mapa.
+- Lógica de Match: Passageiro solicita corrida -> Status muda para "Buscando" -> Dispara alerta para motoristas próximos -> Motorista aceita.
+- Gerenciamento de Estado: Atualização dos status da viagem (A caminho, Embarcado, Finalizado).
+- Corte de Escopo: Em vez de um chat interno complexo, coloque um botão que abre o WhatsApp do motorista/passageiro.
+- Painel Web (React.js): Lançamento das telas de aprovação de motoristas e cadastro de veículos (frota da plataforma).
+- Lógica do Aluguel: Vinculação do motorista ao carro alugado no banco de dados.
+- Integração Stripe: Implementação da cobrança da corrida. Configuração da regra de negócio: a API verifica se o motorista tem carro alugado e retém o valor proporcional da corrida antes de enviar o saldo para a conta dele.
+- Field Testing (Teste de Rua): Colocar 2 a 3 carros na rua para rodar o app real, testando a precisão do GPS e a transição de telas sob uso de internet móvel (4G/5G).
+- Aprovação Lojas: Submissão imediata para a Apple App Store e Google Play. (Nota: A Apple pode levar dias para aprovar e exigir ajustes. Envie o mais rápido possível).
+- Polimento: Correção de bugs críticos e ajustes de layout.
+Para que sua equipe ou fábrica de software não fracasse neste prazo, três regras são inegociáveis:
+1. Zero "Nice to Haves": Sistema de conquistas, mapas de calor complexos, múltiplas categorias de carros (X, Black, VIP) e agendamento de corridas ficam para a versão 2.0. O MVP deve ter apenas uma categoria de carro.
+2. Mockups são o Produto Final: Não há tempo para desenhar telas no Figma e depois validar. O desenvolvedor deve montar as telas diretamente no código usando as bibliotecas prontas.
+3. Contrato de Aluguel Manual no MVP: No primeiro mês, a assinatura do aluguel do carro pode ser feita fora do app (por um formulário web ou presencialmente). O aplicativo foca apenas em fazer a matemática do desconto (reter a taxa mensal das corridas).
+Backend & Infraestrutura (Supabase / Firebase)
+- Modelagem do Banco de Dados: Criação das tabelas centrais no PostgreSQL:
+  - users: dados de perfil, tipo (passageiro/motorista) e status de aprovação.
+  - vehicles: frota cadastrada (placa, modelo, status e se pertence à plataforma).
+  - rentals: contratos ativos de locação, valor da taxa e periodicidade de cobrança.
+  - rides: registro de corridas, coordenadas, status e valores.
+  - wallet_transactions: histórico de créditos, débitos e deduções do aluguel.
+- Autenticação e Segurança: Configuração do Supabase Auth para login via e-mail/senha e validação via SMS (OTP). Aplicação de regras de Row Level Security (RLS) para restrição de acesso por perfil.
+- Armazenamento de Arquivos: Criação de buckets no Supabase Storage para upload e aprovação de documentos (CNH, CRLV).
+App Mobile (React Native + Expo)
+- Estrutura Base: Inicialização do projeto via Expo com navegação (react-navigation) configurada em Stacks e Tabs.
+- Telas de Acesso: Telas de Login, Cadastro, Seleção de Perfil e Exibição do Perfil.
+- Integração Inicial com Mapas: Configuração do react-native-maps renderizando a posição GPS atual do dispositivo.
+Painel Web Admin (React.js + Vite)
+- Setup de Interface: Configuração da aplicação React com Tailwind CSS e biblioteca de componentes (Shadcn UI ou Ant Design).
+- Estrutura de Rotas: Criação das telas de Login de Admin, Dashboard Geral, Lista de Motoristas e Frota de Veículos.
+Geolocalização em Tempo Real
+- Transmissão do Motorista: O app do motorista envia atualizações contínuas de latitude/longitude para o banco em tempo real via Supabase Realtime ou Firebase Realtime Database.
+- Visualização do Passageiro: O app do passageiro consome o canal em tempo real para animar o marcador do veículo em movimento no mapa.
+Fluxo Completo de Solicitação de Corrida
+1. Cálculo da Rota: O passageiro define origem e destino. A API do Google Maps (Directions e Distance Matrix) retorna a distância, duração estimada e cálculo do preço da corrida.
+2. Disparo da Chamada: A corrida é salva no banco com status SEARCHING. Um evento em tempo real notifica os motoristas disponíveis num raio pré-definido.
+3. Aceite e Bloqueio: O primeiro motorista a aceitar altera o status para ACCEPTED. O sistema bloqueia a chamada para os demais.
+4. Ciclo de Vida da Viagem: O motorista atualiza o status sequencialmente no app: A Caminho -> Cheguei ao Local (ARRIVED) -> Em Andamento (IN_PROGRESS) -> Finalizada (COMPLETED).
+Atalho de Comunicação
+- Em vez de desenvolver um chat nativo interno, insere-se um botão de suporte/contato rápido que abre diretamente a conversa no WhatsApp com a contraparte.
+Plataforma Web — Gestão de Frota e Locação (React.js)
+- Cadastro de Veículos da Plataforma: Tela para registro dos carros próprios da empresa (dados do veículo e taxa de aluguel diária/mensal).
+- Atribuição de Locação: O administrador seleciona um motorista aprovado e vincula um veículo da frota a ele, ativando a cobrança recorrente no sistema.
+Processamento de Pagamentos e Desconto Automático (Stripe Connect)
+- Cobrança do Passageiro: Integração do Stripe Payment Intents para cobrança no cartão de crédito do passageiro ao fim da corrida.
+- Lógica de Retenção do Aluguel (Edge Function / Serverless):
+  - Quando a corrida é finalizada com sucesso, uma função no backend calcula a comissão da plataforma e a parcela do motorista.
+  - O sistema consulta a tabela rentals. Se o motorista possuir um contrato de locação ativo, calcula o desconto diário/pro-rata da taxa do aluguel.
+  - O valor retido é destinado à conta da plataforma, e o saldo restante é creditado na carteira digital do motorista.
+- Carteira Digital no App: Tela dedicada no app do motorista exibindo o faturamento bruto, o detalhamento das taxas descontadas (comissão + aluguel) e o saldo líquido liberado para saque.
+Testes de Campo em Ambiente Real (Dias 22 a 24)
+- Simulação Prática: Testes com 3 a 5 veículos circulando na rua usando conexões móveis (4G/5G).
+- Validação de Cenários Críticos: Testar alternância de sinal de rede, cancelamento de corridas durante o trajeto, falha de cartão do passageiro e bloqueio de motoristas com saldo devedor de locação.
+Polimento e Segurança (Dias 25 a 26)
+- Ajuste na sensibilidade da leitura de GPS e otimização do consumo de bateria.
+- Tratamento de exceções na interface do app e auditoria das permissões no banco de dados.
+Publicação e Lançamento (Dias 27 a 30)
+- Deploy da Plataforma Web: Hospedagem da aplicação React na Vercel ou Netlify vinculada ao seu domínio.
+- Builds de Produção Mobile: Geração dos pacotes .apk/.aab (Android) e .ipa (iOS) via Expo Application Services (EAS Build).
+- Submissão às Lojas: Cadastro e envio para homologação na Google Play Console e Apple App Store (com inserção de prints, termos de uso e política de privacidade).

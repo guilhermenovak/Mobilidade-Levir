@@ -1,0 +1,29 @@
+{
+  "name": "mobilidade-mvp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "node --env-file-if-exists=.env --watch apps/api/server.mjs",
+    "dev:web": "npm run dev --workspace apps/web",
+    "build": "npm run build --workspace apps/web",
+    "start": "node --env-file-if-exists=.env apps/api/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "mobile:config": "node --env-file=.env scripts/sync-mobile-config.mjs",
+    "mobile:passageiro": "node scripts/mobile.mjs passenger start",
+    "mobile:motorista": "node scripts/mobile.mjs driver start",
+    "mobile:go:passageiro": "node scripts/mobile.mjs passenger start --go --port 8081",
+    "mobile:go:motorista": "node scripts/mobile.mjs driver start --go --port 8082",
+    "mobile:expo:login": "node scripts/mobile.mjs passenger login --browser"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16"
+  }
+}

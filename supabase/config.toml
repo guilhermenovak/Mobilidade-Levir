@@ -1,0 +1,19 @@
+project_id = "mobilidade"
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+[db]
+port = 54322
+major_version = 17
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:5173"
+additional_redirect_urls = ["http://127.0.0.1:5173/auth/callback","http://127.0.0.1:5173/auth/reset","http://127.0.0.1:3001/auth/callback","http://127.0.0.1:3001/auth/reset","mobilidade://auth/callback","mobilidade://auth/reset","mobilidade-passageiro://auth/callback","mobilidade-passageiro://auth/reset","mobilidade-motorista://auth/callback","mobilidade-motorista://auth/reset","mobilidade-passageiro-teste://auth/callback","mobilidade-passageiro-teste://auth/reset","mobilidade-motorista-teste://auth/callback","mobilidade-motorista-teste://auth/reset"]
+minimum_password_length = 8
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+[auth.sms]
+enable_signup = false

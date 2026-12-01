@@ -1,0 +1,74 @@
+{
+  "cli": {
+    "version": ">=16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "passenger-preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_APP_ROLE": "passenger",
+        "EXPO_PUBLIC_APP_VARIANT": "preview"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "driver-preview": {
+      "extends": "passenger-preview",
+      "env": {
+        "EXPO_PUBLIC_APP_ROLE": "driver",
+        "EXPO_PUBLIC_APP_VARIANT": "preview"
+      }
+    },
+    "passenger-production": {
+      "distribution": "store",
+      "environment": "production",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_BACKEND": "supabase",
+        "EXPO_PUBLIC_APP_ROLE": "passenger",
+        "EXPO_PUBLIC_APP_VARIANT": "production"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
+    },
+    "driver-production": {
+      "extends": "passenger-production",
+      "env": {
+        "EXPO_PUBLIC_APP_ROLE": "driver",
+        "EXPO_PUBLIC_APP_VARIANT": "production"
+      }
+    },
+    "passenger-testflight": {
+      "extends": "passenger-production",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_APP_ROLE": "passenger",
+        "EXPO_PUBLIC_APP_VARIANT": "production",
+        "EXPO_PUBLIC_DISTRIBUTION_TARGET": "testflight"
+      },
+      "ios": {"simulator": false}
+    },
+    "driver-testflight": {
+      "extends": "passenger-testflight",
+      "env": {
+        "EXPO_PUBLIC_APP_ROLE": "driver",
+        "EXPO_PUBLIC_APP_VARIANT": "production",
+        "EXPO_PUBLIC_DISTRIBUTION_TARGET": "testflight"
+      }
+    },
+    "preview": {
+      "extends": "passenger-preview"
+    },
+    "production": {
+      "extends": "passenger-production"
+    }
+  },
+  "submit": {
+    "passenger-testflight": {"ios": {}},
+    "driver-testflight": {"ios": {}}
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Mobilidade",
+    "slug": "mobilidade",
+    "extra": {
+      "eas": {"projectId": "6a228736-f3d9-413e-83e5-0b0ae5f47af3"}
+    },
+    "scheme": "mobilidade",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#183727",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permita que Mobilidade use sua localização para conectar e acompanhar corridas enquanto o app estiver aberto."
+        }
+      ],
+      "expo-secure-store",
+      ["expo-notifications", {"defaultChannel":"mobilidade-corridas","color":"#22734f"}]
+    ]
+  }
+}
