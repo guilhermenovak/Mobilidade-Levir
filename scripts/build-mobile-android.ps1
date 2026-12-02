@@ -1,4 +1,7 @@
-param([Parameter(Mandatory=$true)][ValidateSet('passenger','driver')][string]$Role)
+param(
+  [Parameter(Mandatory=$true)][ValidateSet('passenger','driver')][string]$Role,
+  [ValidateSet('arm64-v8a','x86_64')][string]$Architecture='arm64-v8a'
+)
 $ErrorActionPreference='Stop'
 $projectRoot=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $savedEnv=@{}
@@ -28,7 +31,7 @@ try {
   if($LASTEXITCODE -ne 0) {throw 'Falha ao criar o caminho temporário.'}
   $mapped=$true
   Set-Location 'M:\apps\mobile\android'
-  & .\gradlew.bat :app:assembleRelease --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m' '-PreactNativeArchitectures=arm64-v8a' '-Pandroid.cmakeVersion=4.1.0' '-Pexpo.android.cmakeObjectPathMax=240' --init-script 'M:\.gradle-cache\normalize-codegen.init.gradle'
+  & .\gradlew.bat :app:assembleRelease --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m' "-PreactNativeArchitectures=$Architecture" '-Pandroid.cmakeVersion=4.1.0' '-Pexpo.android.cmakeObjectPathMax=240' --init-script 'M:\.gradle-cache\normalize-codegen.init.gradle'
   if($LASTEXITCODE -ne 0) {throw "A compilação Android de $Role falhou."}
   Set-Location -LiteralPath $projectRoot
   $apk=Join-Path $projectRoot 'apps/mobile/android/app/build/outputs/apk/release/app-release.apk'
@@ -49,9 +52,11 @@ try {
   } finally {$zip.Dispose()}
   $badging=& (Join-Path $tools 'aapt.exe') dump badging $apk
   if($LASTEXITCODE -ne 0 -or -not ($badging -match "package: name='$expectedId'")) {throw 'O manifesto Android não corresponde ao perfil.'}
+  if(-not ($badging -match "native-code: '$Architecture'")) {throw 'A arquitetura do APK não corresponde à solicitada.'}
   $artifactDir=Join-Path $projectRoot 'artifacts/android'
   New-Item -ItemType Directory -Path $artifactDir -Force | Out-Null
-  $destination=Join-Path $artifactDir "Mobilidade-$suffix-teste-arm64.apk"
+  $architectureLabel=if($Architecture -eq 'arm64-v8a') {'arm64'} else {$Architecture}
+  $destination=Join-Path $artifactDir "Mobilidade-$suffix-teste-$architectureLabel.apk"
   Copy-Item -LiteralPath $apk -Destination $destination -Force
   $hash=Get-FileHash -LiteralPath $destination -Algorithm SHA256
   [pscustomobject]@{Role=$Role;App=$manifest.name;Package=$expectedId;Artifact=$destination;Bytes=(Get-Item -LiteralPath $destination).Length;SHA256=$hash.Hash} | ConvertTo-Json

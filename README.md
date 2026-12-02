@@ -20,7 +20,7 @@ A [Etapa 11 — Home do Motorista](docs/etapa-11-home-motorista.md) aplica os me
 
 Os perfis iOS de beta para TestFlight estão preparados na [Etapa 12](docs/etapa-12-testflight.md), com variáveis públicas no EAS. A geração do IPA aguarda configuração interativa das credenciais Apple; nenhum app foi enviado ao TestFlight nesta etapa.
 
-APKs Android atualizados em 26/11/2026, com os novos layouts dos dois apps, estão em `artifacts/android`. Consulte a [Etapa 13 — APKs Android](docs/etapa-13-apks-android.md) para nomes dos arquivos, hashes e instalação. Os dois foram compilados e suas assinaturas conferidas.
+APKs Android corrigidos em 02/12/2026 estão em `artifacts/android`, separados para celulares ARM64 e emuladores x86_64. Consulte a [Etapa 13 — APKs Android](docs/etapa-13-apks-android.md) para nomes, hashes e validações. Passageiro e Motorista x86_64 foram instalados e abertos no emulador, chegando às respectivas telas de login sem crash nessas execuções.
 
 A [Etapa 5 — Tempo real e alertas](docs/etapa-5-tempo-real-alertas.md) acrescenta canais privados, GPS contínuo em primeiro plano, marcadores suaves e alertas dentro do app. O envio push com app fechado está implementado no servidor e no mobile, aguardando ativação SQL, vínculo do projeto Expo e credenciais Android/iPhone para homologação.
 
